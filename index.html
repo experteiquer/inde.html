@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Chaidi — Mascota Interactiva</title>
+<style>
+:root{
+  --bg:#0f1226; --card:#171a35; --text:#e7e9ff; --accent:#7aa2ff; --accent-2:#ffd166; --bubble:#23274d;
+}
+*{box-sizing:border-box}
+html,body{height:100%; margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Arial, sans-serif;}
+body{
+  color:var(--text);
+  background: radial-gradient(1200px 700px at 20% -10%, #243096 0%, #151a38 50%, #0b0e1f 100%);
+  display:grid; place-items:center; padding:16px;
+}
+.app{
+  width:min(900px,100%); background:var(--card); border-radius:22px; box-shadow:0 20px 60px rgba(0,0,0,.45);
+  overflow:hidden; position:relative;
+}
+header{
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:14px 16px; border-bottom:1px solid rgba(255,255,255,.08);
+}
+header h1{font-size:18px; margin:0;}
+.controls{display:flex; gap:8px; flex-wrap:wrap;}
+button{
+  appearance:none; border:none; cursor:pointer; padding:10px 14px; border-radius:12px; font-weight:600;
+  background:linear-gradient(180deg, var(--accent), var(--accent-2));
+  color:#0b1022; transition: transform .08s ease, filter .2s ease;
+}
+button:active{ transform: translateY(1px) scale(.99);}
+button.secondary{ background:#2a2f5e; color:var(--text);}
+main{ display:grid; grid-template-columns: 320px 1fr; gap:18px; padding:18px; align-items:stretch; }
+@media (max-width:820px){ main{ grid-template-columns:1fr; } }
+
+/* Tarjeta Mascota */
+.pet-card{
+  background: linear-gradient(180deg, #1e224a, #14183a);
+  border-radius:18px; padding:16px; display:grid; place-items:center; min-height:320px; position:relative;
+}
+.glow{ position:absolute; width:220px; height:220px; border-radius:50%; filter: blur(60px); opacity:.35; }
+.glow.a{ background:#7aa2ff; top:-40px; right:-40px; }
+.glow.b{ background:#ffd166; bottom:-60px; left:-60px; }
+.pet{ width:220px; aspect-ratio:1/1; position:relative; animation: floaty 3.2s ease-in-out infinite; }
+@keyframes floaty { 0%{ transform: translateY(0)} 50%{ transform: translateY(-6px)} 100%{ transform: translateY(0)} }
+.eye{ transform-origin:center; animation: blink 5s infinite; }
+@keyframes blink { 0%,8%,100%{ transform: scaleY(1)} 4%{ transform: scaleY(.1)} }
+.hand{ transform-origin:160px 105px;}
+.pet.wave .hand{ animation: wave .9s ease-in-out 3; }
+@keyframes wave { 0%{ transform: rotate(0deg)} 50%{ transform: rotate(22deg)} 100%{ transform: rotate(0deg)} }
+
+.bubble{
+  background: var(--bubble); border-radius:16px; padding:16px; min-height:140px;
+  line-height:1.5; font-size:15px; position:relative;
+}
+.bubble:after{
+  content:""; position:absolute; left:18px; top:-10px; width:18px; height:18px; background:var(--bubble);
+  border-left:1px solid rgba(255,255,255,.08); border-top:1px solid rgba(255,255,255,.08); transform: rotate(45deg);
+}
+.bubble .topic{ display:inline-block; font-size:12px; font-weight:700; padding:2px 8px; border-radius:999px; background:#2b3063; margin-bottom:6px; }
+.typing{ border-right:2px solid var(--accent-2); animation: caret 1s steps(1) infinite; }
+@keyframes caret{ 50%{ border-color: transparent } }
+
+.panel{ background:#1a1e44; border-radius:18px; padding:14px; display:grid; gap:10px; }
+input{padding:10px; border-radius:10px; border:none; width:100%; font-size:15px;}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<header>
+<h1>🐾 Chaidi <span style="opacity:.7">— tu asistente IA</span></h1>
+<div class="controls">
+<button id="btnWave" class="secondary">👋 Saludar</button>
+<button id="btnTheme" class="secondary">🌙/☀️</button>
+</div>
+</header>
+<main>
+<section class="pet-card">
+  <div class="glow a"></div>
+  <div class="glow b"></div>
+  <div class="pet" id="pet">
+    <svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="110" cy="200" rx="52" ry="10" fill="#000" opacity=".35" />
+      <defs><radialGradient id="gBody" cx="40%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="#9ab9ff"/>
+        <stop offset="60%" stop-color="#7aa2ff"/>
+        <stop offset="100%" stop-color="#3954b7"/>
+      </radialGradient></defs>
+      <path d="M110 20 C150 20 190 60 190 110 C190 160 160 190 110 190 C60 190 30 160 30 110 C30 60 70 20 110 20 Z" fill="url(#gBody)"/>
+      <ellipse cx="95" cy="95" rx="40" ry="28" fill="#fff" opacity=".12"/>
+      <g>
+        <ellipse class="eye" cx="87" cy="95" rx="8" ry="10" fill="#0b1022"/>
+        <ellipse class="eye" cx="135" cy="95" rx="8" ry="10" fill="#0b1022"/>
+      </g>
+      <path d="M90 120 Q110 135 130 120" stroke="#0b1022" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <g class="hand"><circle cx="165" cy="110" r="14" fill="#7aa2ff"/></g>
+    </svg>
+  </div>
+</section>
+<section class="panel" aria-live="polite">
+  <div class="bubble">
+    <div class="topic">👋 Bienvenida</div>
+    <div id="text"><span class="typing">Hola, soy Tredi 🐾 y te doy la bienvenida a Chaidi, tu asistente IA 24/7 🤖✨.</span></div>
+  </div>
+  <input id="userInput" type="text" placeholder="Escribe tu pregunta..." />
+  <button id="btnAsk">Enviar</button>
+</section>
+</main>
+</div>
+
+<script>
+const pet = document.getElementById('pet');
+const textEl = document.getElementById('text');
+const input = document.getElementById('userInput');
+
+function typeText(text){
+  textEl.innerHTML = '<span class="typing" id="typing"></span>';
+  const t = document.getElementById('typing');
+  let p=0;
+  const timer = setInterval(()=>{
+    t.textContent = text.slice(0,p++);
+    if(p>text.length){ clearInterval(timer); t.classList.remove('typing'); speakText(text); }
+  },14);
+}
+
+function wave(){ pet.classList.remove('wave'); void pet.offsetWidth; pet.classList.add('wave'); }
+
+function speakText(text){
+  if('speechSynthesis' in window){
+    const msg = new SpeechSynthesisUtterance(text);
+    msg.lang = 'es-ES';
+    msg.pitch = 1;
+    msg.rate = 1;
+    window.speechSynthesis.speak(msg);
+  }
+}
+
+function normalize(text){
+  return text.toLowerCase()
+             .normalize("NFD")
+             .replace(/[\u0300-\u036f]/g,"")
+             .replace(/[.,\/#!$%\^&\*;:{}=\-_`~()¿?¡!]/g,"")
+             .trim();
+}
+
+function generateAnswer(question){
+  let q = normalize(question);
+  let ans = `✨ Excelente pregunta. Te explicaré de manera clara y detallada: ${question}.`;
+
+  if(q.includes("evolucion"))
+    ans = "🌱 La evolución es el proceso mediante el cual las especies cambian con el tiempo gracias a variaciones y selección natural. Los rasgos útiles se transmiten a la siguiente generación, creando diversidad y adaptaciones únicas.";
+  else if(q.includes("historia"))
+    ans = "📜 La historia estudia el pasado, eventos y civilizaciones para entender cómo las sociedades cambian, los logros humanos y las lecciones aprendidas.";
+  else if(q.includes("matematica") || q.includes("algebra") || q.includes("calculo"))
+    ans = "➗ Las matemáticas exploran números, patrones y formas, aplicándose en ciencias, tecnología y resolución de problemas cotidianos.";
+  else if(q.includes("ciencia") || q.includes("biologia") || q.includes("quimica") || q.includes("fisica"))
+    ans = "🔬 La ciencia observa y experimenta la naturaleza para entender fenómenos, teorías y leyes que rigen el mundo.";
+  else if(q.includes("arte") || q.includes("musica") || q.includes("poesia"))
+    ans = "🎨 El arte permite expresar emociones, ideas y cultura mediante pintura, música, literatura o creatividad.";
+  else if(q.includes("programacion") || q.includes("informatica") || q.includes("tecnologia"))
+    ans = "💻 La tecnología facilita tareas usando herramientas digitales. La programación permite crear software, apps y automatizar procesos.";
+
+  return ans;
+}
+
+document.getElementById('btnWave').addEventListener('click', wave);
+document.getElementById('btnTheme').addEventListener('click', ()=>document.documentElement.classList.toggle('light'));
+
+document.getElementById('btnAsk').addEventListener('click', ()=>{
+  const q = input.value.trim();
+  if(!q) return;
+  const answer = generateAnswer(q);
+  typeText(answer);
+  wave();
+  input.value="";
+});
+</script>
+</body>
+</html>
